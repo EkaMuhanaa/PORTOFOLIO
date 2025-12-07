@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dodge The Blocks</title>
+  <style>
+    body { text-align: center; background: #111; margin: 0; font-family: Arial; }
+    canvas { background: #222; display: block; margin: 20px auto; border: 2px solid #fff; }
+    h1 { color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Dodge The Blocks</h1>
+  <canvas id="game" width="400" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    let player = { x: 180, y: 550, w: 40, h: 40, speed: 6 };
+    let blocks = [];
+    let score = 0;
+    let gameOver = false;
+
+    // Kontrol
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") player.x -= player.speed;
+      if (e.key === "ArrowRight") player.x += player.speed;
+    });
+
+    function spawnBlock() {
+      let size = Math.random() * 40 + 20;
+      blocks.push({
+        x: Math.random() * (400 - size),
+        y: -size,
+        w: size,
+        h: size,
+        speed: Math.random() * 3 + 2
+      });
+    }
+
+    setInterval(spawnBlock, 700);
+
+    function update() {
+      if (gameOver) return;
+
+      ctx.clearRect(0, 0, 400, 600);
+
+      // player
+      ctx.fillStyle = "#00eaff";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      // blocks
+      ctx.fillStyle = "#ff3131";
+      blocks.forEach((b, i) => {
+        b.y += b.speed;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        // collision
+        if (
+          b.x < player.x + player.w &&
+          b.x + b.w > player.x &&
+          b.y < player.y + player.h &&
+          b.y + b.h > player.y
+        ) {
+          gameOver = true;
+        }
+
+        if (b.y > 600) {
+          blocks.splice(i, 1);
+          score++;
+        }
+      });
+
+      // score
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px Arial";
+      ctx.fillText("Score: " + score, 10, 25);
+
+      if (gameOver) {
+        ctx.fillStyle = "#fff";
+        ctx.font = "35px Arial";
+        ctx.fillText("GAME OVER", 105, 300);
+        ctx.font = "20px Arial";
+        ctx.fillText("Refresh untuk main lagi", 110, 340);
+      } else {
+        requestAnimationFrame(update);
+      }
+    }
+
+    update();
+  </script>
+</body>
+</html>
